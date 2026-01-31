@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1769858654446,
+    "name": "Chicleteira Bicicleteira",
+    "price": "5 EUR ",
+    "img": "images/chi.png",
+    "desc": "21.8M, Gold, Cat Trait"
+  },
+  {
+    "id": 1769860664219,
+    "name": "Santa Hotspot",
+    "price": "7.99EUR",
+    "img": "images/SantaHotspot.png",
+    "desc": "15.6M, Ginger"
+  },
+  {
+    "id": 1769862326877,
+    "name": "Robux Card",
+    "price": "11.99 EUR",
+    "img": "images/Robux.png",
+    "desc": "1000 robux Card !!"
+  }
+]

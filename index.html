@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burn Store - Officiel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes movePattern { 0% { transform: translate(0, 0); } 100% { transform: translate(50px, 50px); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+
+        body::before {
+            content: ''; position: fixed; width: 200%; height: 200%;
+            background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255, 255, 255, 0.02) 10px, rgba(255, 255, 255, 0.02) 20px);
+            animation: movePattern 20s linear infinite; z-index: -1;
+        }
+
+        .navbar {
+            position: fixed; top: 0; width: 100%; background: rgba(10, 10, 10, 0.95);
+            padding: 20px 50px; z-index: 1000; display: flex; justify-content: space-between;
+            align-items: center; border-bottom: 1px solid #222; animation: slideDown 0.8s ease;
+            backdrop-filter: blur(10px);
+        }
+        .navbar h1 { font-size: 24px; letter-spacing: 3px; text-transform: uppercase; cursor: pointer; transition: 0.3s; }
+        .navbar h1:hover { color: #888; }
+        .nav-links { display: flex; gap: 20px; align-items: center; }
+        .nav-btn { background: none; border: 1px solid #444; color: #fff; padding: 10px 20px; cursor: pointer; text-transform: uppercase; font-size: 11px; transition: 0.3s; letter-spacing: 1px; }
+        .nav-btn:hover { background: #fff; color: #000; transform: translateY(-2px); }
+
+        section { display: none; padding-top: 120px; animation: fadeIn 0.8s ease; }
+        section.active { display: block; }
+
+        .admin-container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        .admin-box { background: #0a0a0a; padding: 40px; border: 1px solid #222; margin-bottom: 40px; animation: slideUp 0.6s ease; }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; text-transform: uppercase; font-size: 11px; color: #888; letter-spacing: 1px; }
+        input, textarea { width: 100%; padding: 12px; background: #000; border: 1px solid #333; color: #fff; outline: none; transition: 0.3s; }
+        input:focus, textarea:focus { border-color: #fff; box-shadow: 0 0 0 1px #fff; }
+
+        .hero { text-align: center; margin-bottom: 40px; animation: fadeIn 1s ease; }
+        .hero h2 { font-size: 50px; text-transform: uppercase; letter-spacing: 5px; }
+        .hero p { color: #888; letter-spacing: 2px; font-size: 12px; margin-top: 5px; }
+
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; padding: 0 50px 50px 50px; max-width: 1400px; margin: 0 auto; }
+        .product-card { background: #0a0a0a; border: 1px solid #1a1a1a; position: relative; overflow: hidden; transition: 0.4s; }
+        .product-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.8); }
+        .product-card::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 4px; background: #fff; transition: width 0.4s ease; }
+        .product-card:hover::after { width: 100%; }
+
+        .product-image { width: 100%; height: 250px; object-fit: cover; border-bottom: 1px solid #222; transition: transform 0.6s ease; }
+        .product-card:hover .product-image { transform: scale(1.1); }
+        .product-info { padding: 20px; }
+        .product-title { font-size: 18px; text-transform: uppercase; margin-bottom: 10px; letter-spacing: 2px; }
+        .product-desc { font-size: 13px; color: #666; margin-bottom: 15px; height: 40px; overflow: hidden; }
+        .product-price { font-size: 20px; font-weight: bold; margin-bottom: 15px; }
+
+        .action-btn { width: 100%; padding: 14px; background: #fff; color: #000; border: none; text-transform: uppercase; font-weight: bold; cursor: pointer; transition: 0.3s; letter-spacing: 2px; font-size: 11px; }
+        .action-btn:hover { background: #ddd; transform: translateY(-3px); }
+        
+        #json-output { width: 100%; height: 200px; background: #000; color: #0f0; font-family: monospace; padding: 15px; margin-top: 20px; font-size: 12px; border: 1px solid #333; }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 15px 20px; }
+            .navbar h1 { font-size: 18px; }
+            .products-grid { padding: 0 20px 50px 20px; grid-template-columns: 1fr; }
+            .hero h2 { font-size: 32px; }
+        }
+
+        /* Modal Discord */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            animation: slideUp 0.4s ease;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .modal-close:hover {
+            color: #fff;
+            transform: rotate(90deg);
+        }
+
+        .modal-product-info {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #222;
+        }
+
+        .modal-product-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .modal-product-price {
+            font-size: 18px;
+            color: #888;
+        }
+
+        .modal-input-group {
+            margin-bottom: 25px;
+        }
+
+        .modal-label {
+            display: block;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: #888;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 15px;
+            background: #000;
+            border: 1px solid #333;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .modal-input:focus {
+            border-color: #fff;
+            box-shadow: 0 0 0 1px #fff;
+        }
+
+        .modal-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .modal-btn {
+            padding: 15px;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 2px;
+            font-size: 12px;
+            transition: 0.3s;
+        }
+
+        .modal-btn-confirm {
+            background: #fff;
+            color: #000;
+        }
+
+        .modal-btn-confirm:hover {
+            background: #ddd;
+            transform: translateY(-3px);
+        }
+
+        .modal-btn-cancel {
+            background: #222;
+            color: #fff;
+        }
+
+        .modal-btn-cancel:hover {
+            background: #333;
+        }
+
+        .modal-warning {
+            font-size: 13px;
+            color: #666;
+            margin-top: 15px;
+            text-align: center;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <h1 onclick="showSection('store')">BURN STORE</h1>
+        <div class="nav-links">
+            <button class="nav-btn" onclick="showSection('store')">Boutique</button>
+            <button class="nav-btn" onclick="accessAdminPanel()">Panel Admin</button>
+        </div>
+    </nav>
+
+    <!-- PANEL ADMIN -->
+    <section id="admin-section">
+        <div class="admin-container">
+            <!-- Gestion des commandes -->
+            <div class="admin-box">
+                <h3 style="margin-bottom: 30px; font-size: 20px; letter-spacing: 3px;">GESTION DES COMMANDES</h3>
+                <div id="orders-list"></div>
+            </div>
+
+            <!-- Ajouter un produit -->
+            <div class="admin-box">
+                <h3 style="margin-bottom: 20px; font-size: 20px; letter-spacing: 3px;">AJOUTER UN PRODUIT</h3>
+                <form onsubmit="generateNewJSON(event)">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group"><label>Nom du produit</label><input type="text" id="p-name" required></div>
+                        <div class="form-group"><label>Prix</label><input type="text" id="p-price" required placeholder="25.00 EUR"></div>
+                    </div>
+                    <div class="form-group"><label>URL de l'image</label><input type="text" id="p-img" required placeholder="https://..."></div>
+                    <div class="form-group"><label>Description</label><textarea id="p-desc" rows="2" required></textarea></div>
+                    <div class="form-group">
+                        <label>Disponibilité</label>
+                        <select id="p-stock" style="width: 100%; padding: 12px; background: #000; border: 1px solid #333; color: #fff; outline: none; transition: 0.3s;">
+                            <option value="true">En stock</option>
+                            <option value="false">Rupture de stock</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="action-btn">Ajouter le produit</button>
+                </form>
+
+                <h4 style="margin-top: 30px; font-size: 12px; color: #0f0; letter-spacing: 1px;">CODE JSON (COPIE POUR BACKUP) :</h4>
+                <textarea id="json-output" readonly onclick="this.select()" title="Clique pour tout sélectionner"></textarea>
+                <p style="font-size: 10px; color: #666; margin-top: 5px;">* Sauvegarde automatique dans le navigateur</p>
+            </div>
+
+            <!-- Stock actuel -->
+            <h3 style="margin-bottom: 20px; font-size: 20px; letter-spacing: 3px;">STOCK ACTUEL</h3>
+            <div id="admin-preview" class="products-grid" style="padding: 0;"></div>
+        </div>
+    </section>
+
+    <!-- BOUTIQUE -->
+    <section id="store-section" class="active">
+        <div class="hero">
+            <h2>BURN STORE</h2>
+            <p>THE BEST STORE</p>
+        </div>
+        <div id="products-container" class="products-grid"></div>
+    </section>
+
+    <!-- Modal Discord -->
+    <div id="discord-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeDiscordModal()">×</button>
+            <div class="modal-product-info">
+                <div class="modal-product-name" id="modal-product-name"></div>
+                <div class="modal-product-price" id="modal-product-price"></div>
+            </div>
+            <div class="modal-input-group">
+                <label class="modal-label">Ton pseudo Discord</label>
+                <input type="text" class="modal-input" id="discord-username" placeholder="exemple#1234" autocomplete="off">
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-cancel" onclick="closeDiscordModal()">Annuler</button>
+                <button class="modal-btn modal-btn-confirm" onclick="confirmPurchase()">Confirmer l'achat</button>
+            </div>
+            <div class="modal-warning">
+                Ton pseudo Discord est nécessaire pour te contacter et finaliser la commande.
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Admin -->
+    <div id="admin-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeAdminModal()">×</button>
+            <div class="modal-product-info">
+                <div class="modal-product-name">ACCÈS ADMINISTRATEUR</div>
+            </div>
+            <div class="modal-input-group">
+                <label class="modal-label">Code Administrateur</label>
+                <input type="password" class="modal-input" id="admin-code" placeholder="Entrez le code" autocomplete="off">
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-cancel" onclick="closeAdminModal()">Annuler</button>
+                <button class="modal-btn modal-btn-confirm" onclick="verifyAdminCode()">Accéder</button>
+            </div>
+            <div class="modal-warning">
+                L'accès au panel administrateur est protégé.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialisation des données
+        let productList = [
+            { "id": 1, "name": "Template Onyx", "price": "25.00 EUR", "desc": "Design minimaliste noir et blanc ultra-moderne.", "img": "https://via.placeholder.com/400x250/111/fff?text=ONYX", "inStock": true }
+        ];
+        let ordersList = [];
+
+        // Charger données sauvegardées
+        const savedData = localStorage.getItem('burn_store_data');
+        const savedOrders = localStorage.getItem('burn_store_orders');
+        if (savedData) productList = JSON.parse(savedData);
+        if (savedOrders) ordersList = JSON.parse(savedOrders);
+
+        function showSection(name) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.getElementById(name + '-section').classList.add('active');
+            if(name === 'admin') updateAdminUI();
+            window.scrollTo(0,0);
+        }
+
+        function accessAdminPanel() {
+            document.getElementById('admin-code').value = '';
+            document.getElementById('admin-modal').classList.add('active');
+            document.getElementById('admin-code').focus();
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.remove('active');
+        }
+
+        function verifyAdminCode() {
+            const code = document.getElementById('admin-code').value;
+            if (code === "BurnAdminQ2206") {
+                closeAdminModal();
+                showSection('admin');
+            } else {
+                alert("Code incorrect. Accès refusé.");
+                document.getElementById('admin-code').value = '';
+                document.getElementById('admin-code').focus();
+            }
+        }
+
+        function generateNewJSON(e) {
+            e.preventDefault();
+            const newP = {
+                id: Date.now(),
+                name: document.getElementById('p-name').value,
+                price: document.getElementById('p-price').value,
+                img: document.getElementById('p-img').value,
+                desc: document.getElementById('p-desc').value,
+                inStock: document.getElementById('p-stock').value === "true"
+            };
+            
+            productList.push(newP);
+            localStorage.setItem('burn_store_data', JSON.stringify(productList));
+            updateAdminUI();
+            displayProducts();
+            e.target.reset();
+            alert("Produit ajouté avec succès !");
+        }
+
+        function deleteProduct(id) {
+            if(confirm("Supprimer ce produit ?")) {
+                productList = productList.filter(p => p.id !== id);
+                localStorage.setItem('burn_store_data', JSON.stringify(productList));
+                updateAdminUI();
+                displayProducts();
+                alert("Produit supprimé !");
+            }
+        }
+
+        function toggleStock(id) {
+            const product = productList.find(p => p.id === id);
+            if (product) {
+                product.inStock = !product.inStock;
+                localStorage.setItem('burn_store_data', JSON.stringify(productList));
+                updateAdminUI();
+                displayProducts();
+            }
+        }
+
+        // SYSTÈME DE COMMANDES
+        let currentProductId = null;
+
+        function buyProduct(productId) {
+            const product = productList.find(p => p.id === productId);
+            if (!product) return;
+
+            // Vérifier le stock
+            if (!product.inStock) {
+                alert("Désolé, ce produit est actuellement en rupture de stock.");
+                return;
+            }
+
+            // Ouvrir la modale Discord
+            currentProductId = productId;
+            document.getElementById('modal-product-name').textContent = product.name;
+            document.getElementById('modal-product-price').textContent = product.price;
+            document.getElementById('discord-username').value = '';
+            document.getElementById('discord-modal').classList.add('active');
+            document.getElementById('discord-username').focus();
+        }
+
+        function closeDiscordModal() {
+            document.getElementById('discord-modal').classList.remove('active');
+            currentProductId = null;
+        }
+
+        function confirmPurchase() {
+            const discord = document.getElementById('discord-username').value.trim();
+            
+            if (!discord) {
+                alert("Veuillez entrer votre pseudo Discord.");
+                document.getElementById('discord-username').focus();
+                return;
+            }
+
+            const product = productList.find(p => p.id === currentProductId);
+            if (!product) return;
+
+            const order = {
+                id: Date.now(),
+                productId: product.id,
+                productName: product.name,
+                productPrice: product.price,
+                productImg: product.img,
+                discordUsername: discord,
+                status: "pending",
+                date: new Date().toISOString()
+            };
+
+            ordersList.push(order);
+            localStorage.setItem('burn_store_orders', JSON.stringify(ordersList));
+            
+            closeDiscordModal();
+            
+            // Message de confirmation
+            alert("Commande envoyée avec succès !\n\nProduit : " + product.name + "\nPrix : " + product.price + "\nDiscord : " + discord + "\n\nTa commande est en attente de validation.\nTu seras contacté sur Discord !");
+            
+            updateAdminUI();
+        }
+
+        // Fermer la modale en cliquant à l'extérieur
+        document.addEventListener('click', function(e) {
+            const modal = document.getElementById('discord-modal');
+            const adminModal = document.getElementById('admin-modal');
+            if (e.target === modal) {
+                closeDiscordModal();
+            }
+            if (e.target === adminModal) {
+                closeAdminModal();
+            }
+        });
+
+        // Fermer la modale avec la touche Échap
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeDiscordModal();
+                closeAdminModal();
+            }
+        });
+
+        // Soumettre avec la touche Entrée
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                if (document.getElementById('discord-modal').classList.contains('active')) {
+                    confirmPurchase();
+                }
+                if (document.getElementById('admin-modal').classList.contains('active')) {
+                    verifyAdminCode();
+                }
+            }
+        });
+
+        function acceptOrder(orderId) {
+            const order = ordersList.find(o => o.id === orderId);
+            if (!order) return;
+            
+            order.status = "accepted";
+            localStorage.setItem('burn_store_orders', JSON.stringify(ordersList));
+            alert("Commande ACCEPTÉE !\n\nClient : " + order.discordUsername + "\nProduit : " + order.productName);
+            updateAdminUI();
+        }
+
+        function refuseOrder(orderId) {
+            if (!confirm("Confirmer le refus de cette commande ?")) return;
+            
+            const order = ordersList.find(o => o.id === orderId);
+            if (!order) return;
+            
+            order.status = "refused";
+            localStorage.setItem('burn_store_orders', JSON.stringify(ordersList));
+            alert("Commande REFUSÉE.\n\nClient : " + order.discordUsername);
+            updateAdminUI();
+        }
+
+        function deleteOrder(orderId) {
+            if (!confirm("Supprimer définitivement cette commande ?")) return;
+            
+            ordersList = ordersList.filter(o => o.id !== orderId);
+            localStorage.setItem('burn_store_orders', JSON.stringify(ordersList));
+            alert("Commande supprimée !");
+            updateAdminUI();
+        }
+
+        function updateAdminUI() {
+            // JSON Output
+            document.getElementById('json-output').value = JSON.stringify(productList, null, 2);
+
+            // Preview produits
+            const preview = document.getElementById('admin-preview');
+            preview.innerHTML = productList.map((p, i) => `
+                <div class="product-card" style="animation: slideUp 0.5s ease ${i * 0.1}s backwards; ${!p.inStock ? 'opacity: 0.6; filter: grayscale(50%);' : ''}">
+                    <img src="${p.img}" class="product-image">
+                    <div class="product-info">
+                        <h3 class="product-title">${p.name}</h3>
+                        <div style="font-size: 14px; color: #888; margin-bottom: 10px;">${p.price}</div>
+                        <div style="font-size: 12px; margin-bottom: 15px; padding: 8px; background: ${p.inStock ? '#003300' : '#330000'}; color: ${p.inStock ? '#00ff00' : '#ff0000'}; text-align: center; text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">
+                            ${p.inStock ? 'EN STOCK' : 'RUPTURE DE STOCK'}
+                        </div>
+                        <button onclick="toggleStock(${p.id})" style="width: 100%; padding: 12px; background: ${p.inStock ? '#ff9900' : '#00aa00'}; color: #fff; border: none; cursor: pointer; text-transform: uppercase; font-weight: bold; margin-bottom: 10px; font-size: 11px; letter-spacing: 1px; transition: 0.3s;">
+                            ${p.inStock ? 'METTRE EN RUPTURE' : 'REMETTRE EN STOCK'}
+                        </button>
+                        <button class="action-btn" style="background:#ff4444; color:white;" onclick="deleteProduct(${p.id})">Supprimer</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Liste des commandes
+            const ordersContainer = document.getElementById('orders-list');
+            const pendingOrders = ordersList.filter(o => o.status === "pending");
+            const acceptedOrders = ordersList.filter(o => o.status === "accepted");
+            const refusedOrders = ordersList.filter(o => o.status === "refused");
+
+            if (ordersList.length === 0) {
+                ordersContainer.innerHTML = '<div style="text-align: center; padding: 60px; color: #666;"><p>Aucune commande pour le moment.</p></div>';
+                return;
+            }
+
+            let html = '';
+
+            // EN ATTENTE
+            if (pendingOrders.length > 0) {
+                html += '<h4 style="color: #ff9900; margin-bottom: 20px; font-size: 14px; text-transform: uppercase; letter-spacing: 2px;">EN ATTENTE (' + pendingOrders.length + ')</h4>';
+                html += '<div style="display: grid; gap: 15px; margin-bottom: 40px;">';
+                pendingOrders.forEach((order, i) => {
+                    const date = new Date(order.date).toLocaleString('fr-FR');
+                    html += `
+                        <div style="background: #111; border-left: 4px solid #ff9900; padding: 25px; animation: slideInLeft 0.5s ease ${i * 0.1}s backwards;">
+                            <div style="display: grid; grid-template-columns: 100px 1fr; gap: 20px;">
+                                <img src="${order.productImg}" style="width: 100%; height: 80px; object-fit: cover; border: 1px solid #333;">
+                                <div>
+                                    <div style="font-size: 18px; font-weight: bold; margin-bottom: 10px;">${order.productName}</div>
+                                    <div style="font-size: 14px; color: #aaa; margin-bottom: 5px;">Prix : ${order.productPrice}</div>
+                                    <div style="font-size: 14px; color: #0f0; margin-bottom: 5px;">Discord : <strong>${order.discordUsername}</strong></div>
+                                    <div style="font-size: 11px; color: #666;">Date : ${date}</div>
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 50px; gap: 10px; margin-top: 20px;">
+                                <button onclick="acceptOrder(${order.id})" style="padding: 12px; background: #00ff00; color: #000; border: none; cursor: pointer; font-weight: bold; text-transform: uppercase; font-size: 12px; transition: 0.3s; letter-spacing: 1px;" onmouseover="this.style.background='#00dd00'" onmouseout="this.style.background='#00ff00'">ACCEPTER</button>
+                                <button onclick="refuseOrder(${order.id})" style="padding: 12px; background: #ff0000; color: #fff; border: none; cursor: pointer; font-weight: bold; text-transform: uppercase; font-size: 12px; transition: 0.3s; letter-spacing: 1px;" onmouseover="this.style.background='#dd0000'" onmouseout="this.style.background='#ff0000'">REFUSER</button>
+                                <button onclick="deleteOrder(${order.id})" style="padding: 12px; background: #222; color: #fff; border: none; cursor: pointer; font-size: 12px; transition: 0.3s;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='#222'">X</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            // ACCEPTÉES
+            if (acceptedOrders.length > 0) {
+                html += '<h4 style="color: #00ff00; margin-bottom: 20px; font-size: 14px; text-transform: uppercase; letter-spacing: 2px;">ACCEPTÉES (' + acceptedOrders.length + ')</h4>';
+                html += '<div style="display: grid; gap: 15px; margin-bottom: 40px;">';
+                acceptedOrders.forEach((order, i) => {
+                    const date = new Date(order.date).toLocaleString('fr-FR');
+                    html += `
+                        <div style="background: #0a1a0a; border-left: 4px solid #00ff00; padding: 25px; animation: slideInLeft 0.5s ease ${i * 0.1}s backwards;">
+                            <div style="display: grid; grid-template-columns: 100px 1fr; gap: 20px;">
+                                <img src="${order.productImg}" style="width: 100%; height: 80px; object-fit: cover; border: 1px solid #333;">
+                                <div>
+                                    <div style="font-size: 18px; font-weight: bold; margin-bottom: 10px;">${order.productName}</div>
+                                    <div style="font-size: 14px; color: #aaa; margin-bottom: 5px;">Prix : ${order.productPrice}</div>
+                                    <div style="font-size: 14px; color: #0f0; margin-bottom: 5px;">Discord : <strong>${order.discordUsername}</strong></div>
+                                    <div style="font-size: 11px; color: #666;">Date : ${date}</div>
+                                </div>
+                            </div>
+                            <button onclick="deleteOrder(${order.id})" style="width: 100%; margin-top: 20px; padding: 12px; background: #222; color: #fff; border: none; cursor: pointer; font-size: 11px; transition: 0.3s;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='#222'">SUPPRIMER</button>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            // REFUSÉES
+            if (refusedOrders.length > 0) {
+                html += '<h4 style="color: #ff0000; margin-bottom: 20px; font-size: 14px; text-transform: uppercase; letter-spacing: 2px;">REFUSÉES (' + refusedOrders.length + ')</h4>';
+                html += '<div style="display: grid; gap: 15px; margin-bottom: 40px;">';
+                refusedOrders.forEach((order, i) => {
+                    const date = new Date(order.date).toLocaleString('fr-FR');
+                    html += `
+                        <div style="background: #1a0a0a; border-left: 4px solid #ff0000; padding: 25px; animation: slideInLeft 0.5s ease ${i * 0.1}s backwards; opacity: 0.7;">
+                            <div style="display: grid; grid-template-columns: 100px 1fr; gap: 20px;">
+                                <img src="${order.productImg}" style="width: 100%; height: 80px; object-fit: cover; border: 1px solid #333; filter: grayscale(100%);">
+                                <div>
+                                    <div style="font-size: 18px; font-weight: bold; margin-bottom: 10px; text-decoration: line-through;">${order.productName}</div>
+                                    <div style="font-size: 14px; color: #aaa; margin-bottom: 5px;">Prix : ${order.productPrice}</div>
+                                    <div style="font-size: 14px; color: #999; margin-bottom: 5px;">Discord : <strong>${order.discordUsername}</strong></div>
+                                    <div style="font-size: 11px; color: #666;">Date : ${date}</div>
+                                </div>
+                            </div>
+                            <button onclick="deleteOrder(${order.id})" style="width: 100%; margin-top: 20px; padding: 12px; background: #222; color: #fff; border: none; cursor: pointer; font-size: 11px; transition: 0.3s;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='#222'">SUPPRIMER</button>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            ordersContainer.innerHTML = html;
+        }
+
+        function displayProducts() {
+            const container = document.getElementById('products-container');
+            container.innerHTML = productList.map((p, index) => `
+                <div class="product-card" style="animation: slideUp 0.6s ease ${index * 0.1}s backwards; ${!p.inStock ? 'opacity: 0.7;' : ''}">
+                    <img src="${p.img}" class="product-image" style="${!p.inStock ? 'filter: grayscale(100%);' : ''}">
+                    <div class="product-info">
+                        <h3 class="product-title">${p.name}</h3>
+                        <p class="product-desc">${p.desc}</p>
+                        <div class="product-price">${p.price}</div>
+                        <div style="font-size: 11px; margin-bottom: 12px; padding: 8px; background: ${p.inStock ? '#003300' : '#330000'}; color: ${p.inStock ? '#00ff00' : '#ff0000'}; text-align: center; text-transform: uppercase; letter-spacing: 2px; font-weight: bold;">
+                            ${p.inStock ? 'EN STOCK' : 'RUPTURE DE STOCK'}
+                        </div>
+                        <button class="action-btn" onclick="buyProduct(${p.id})" ${!p.inStock ? 'disabled style="opacity: 0.5; cursor: not-allowed; background: #444;"' : ''}>
+                            ${p.inStock ? 'ACHETER' : 'INDISPONIBLE'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = () => {
+            displayProducts();
+            console.log('Burn Store chargé avec succès !');
+            console.log('Produits:', productList.length);
+            console.log('Commandes:', ordersList.length);
+        };
+    </script>
+</body>
+</html>
